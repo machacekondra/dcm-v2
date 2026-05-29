@@ -1,0 +1,112 @@
+syntax = "proto3";
+package dcm.v1;
+option go_package = "github.com/machacekondra/dcm/gen/dcm/v1;dcmv1";
+
+enum TaskStatus {
+  TASK_STATUS_UNSPECIFIED = 0;
+  TASK_STATUS_PENDING     = 1;
+  TASK_STATUS_STARTED     = 2;
+  TASK_STATUS_SUCCEEDED   = 3;
+  TASK_STATUS_FAILED      = 4;
+}
+
+message AgentInfo {
+  string id          = 1;
+  string environment = 2;
+  string hostname    = 3;
+  map<string, string> capabilities = 4;
+  repeated string service_types = 5;
+  map<string, string> credentials = 6;
+}
+
+message ResourceTask {
+  string id              = 1;
+  string environment     = 2;
+  string service_type    = 3;
+  map<string, string> params = 4;
+  TaskStatus status      = 5;
+  string status_message  = 6;
+  string assigned_agent  = 7;
+  map<string, string> outputs = 8;
+  int64 created_at       = 9;
+  int64 updated_at       = 10;
+}
+
+message RegisterRequest {
+  AgentInfo agent = 1;
+}
+
+message RegisterResponse {
+  bool accepted = 1;
+  int64 heartbeat_ttl_seconds = 2;
+}
+
+message HeartbeatRequest {
+  string agent_id = 1;
+}
+
+message HeartbeatResponse {
+  bool ok = 1;
+}
+
+message WatchResourceTasksRequest {
+  string environment = 1;
+}
+
+message WatchResourceTasksResponse {
+  ResourceTask task = 1;
+}
+
+message UpdateTaskStatusRequest {
+  string task_id       = 1;
+  string agent_id      = 2;
+  TaskStatus status    = 3;
+  string message       = 4;
+  map<string, string> outputs = 5;
+}
+
+message UpdateTaskStatusResponse {
+  bool ok = 1;
+}
+
+message CreateTaskRequest {
+  string service_type = 1;
+  map<string, string> params = 2;
+}
+
+message CreateTaskResponse {
+  ResourceTask task = 1;
+}
+
+message GetTaskRequest {
+  string task_id = 1;
+}
+
+message GetTaskResponse {
+  ResourceTask task = 1;
+}
+
+message ListTasksRequest {
+  string environment = 1;
+}
+
+message ListTasksResponse {
+  repeated ResourceTask tasks = 1;
+}
+
+message ListAgentsRequest {}
+
+message ListAgentsResponse {
+  repeated AgentInfo agents = 1;
+}
+
+service DCMService {
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+  rpc WatchResourceTasks(WatchResourceTasksRequest) returns (stream WatchResourceTasksResponse);
+  rpc UpdateTaskStatus(UpdateTaskStatusRequest) returns (UpdateTaskStatusResponse);
+  rpc CreateTask(CreateTaskRequest) returns (CreateTaskResponse);
+  rpc GetTask(GetTaskRequest) returns (GetTaskResponse);
+  rpc ListTasks(ListTasksRequest) returns (ListTasksResponse);
+  rpc ListAgents(ListAgentsRequest) returns (ListAgentsResponse);
+}
